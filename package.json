@@ -24,13 +24,14 @@
     "node": ">=22.18"
   },
   "scripts": {
-    "setup":"node scripts/setup.mjs",
+    "setup": "node scripts/setup.mjs",
     "build": "node scripts/build.ts",
     "start": "node scripts/serve.ts",
     "dev": "npm run build && npm start",
     "typecheck": "tsc",
     "lint": "biome lint src scripts",
     "test": "node --test tests/*.test.ts",
-    "check:networks": "node scripts/build.ts --check"
+    "check:networks": "node scripts/build.ts --check",
+    "e2e": "playwright test"
   }
 }

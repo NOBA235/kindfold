@@ -193,6 +193,7 @@ export function Agent({
                     value={provider}
                     onChange={(e) => {
                       const id = e.target.value as Provider;
+                      if (id === provider) return;
                       setProvider(id);
                       setKey("");
                       setModel(providers[id][1]);

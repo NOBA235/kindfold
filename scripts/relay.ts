@@ -104,7 +104,10 @@ export class Relay {
 }
 const limits = new Map<string, { until: number; count: number }>();
 export function endpoint() {
-  if (process.env.NODE_ENV === "production" && !process.env.SESSION_DB)
+  if (
+    process.env.NODE_ENV === "production" &&
+    (!process.env.SESSION_DB || process.env.SESSION_DB === ":memory:")
+  )
     throw Error("SESSION_DB required");
   const relay = new Relay(process.env.SESSION_DB);
   setInterval(() => {

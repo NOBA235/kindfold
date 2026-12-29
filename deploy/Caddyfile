@@ -1,0 +1,11 @@
+{$OWNER_ORIGIN} {
+  reverse_proxy 127.0.0.1:4100
+}
+
+{$HELPER_ORIGIN} {
+  reverse_proxy 127.0.0.1:4101
+}
+
+{$ALDER_ORIGIN} {
+  reverse_proxy 127.0.0.1:4102
+}

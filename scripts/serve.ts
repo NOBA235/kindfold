@@ -22,6 +22,7 @@ for (const [i, site] of sites.entries()) {
   createServer(async (req, res) => {
     res.setHeader("Referrer-Policy", "no-referrer");
     res.setHeader("Cache-Control", "no-store");
+    res.setHeader("X-DNS-Prefetch-Control", "off");
     res.setHeader("X-Content-Type-Options", "nosniff");
     if (site === "owner" && req.url === "/session") {
       await session(req, res);
@@ -46,5 +47,7 @@ for (const [i, site] of sites.entries()) {
     } catch {
       res.writeHead(404).end();
     }
-  }).listen(port, () => console.log(site, origins[site]));
+  }).listen(port, process.env.NODE_ENV === "production" ? "127.0.0.1" : undefined, () =>
+    console.log(site, origins[site]),
+  );
 }

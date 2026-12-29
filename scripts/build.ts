@@ -1,11 +1,11 @@
-import { cpSync, existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, writeFileSync } from "node:fs";
 import { build } from "esbuild";
 import { network } from "./network.ts";
 import { origins, sites } from "./origins.ts";
 
 for (const site of sites) {
   const dir = `dist/${site}`;
-  if (!existsSync(`src/${site}.tsx`)) continue;
+
   if (process.argv.includes("--check")) {
     network(site, dir, true);
     continue;
@@ -34,6 +34,10 @@ for (const site of sites) {
   ]) {
     cpSync(`node_modules/${font}/LICENSE`, `${dir}/LICENSE-${font.split("/")[1]}.txt`);
   }
+  for (const pkg of ["react", "react-dom", "scheduler", "lucide-react"]) {
+    cpSync(`node_modules/${pkg}/LICENSE`, `${dir}/LICENSE-${pkg}.txt`);
+  }
+  cpSync("LICENSE", `${dir}/LICENSE.txt`);
   network(site, dir);
   writeFileSync(
     `${dir}/index.html`,

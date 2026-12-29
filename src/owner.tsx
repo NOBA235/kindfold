@@ -1,14 +1,17 @@
 import { useState } from "react";
 import { createRoot } from "react-dom/client";
 import { Action, Disclosure, Frame, Modal, QuestionPicker, Review, Source } from "./common";
+import type { Guidance } from "./domain";
 import { type Evidence, type Explanation, evaluate, type Question, suggest } from "./domain";
+import { ImportRule } from "./import";
 import { log } from "./ledger";
-import { Live } from "./live";
+import { Live, PrivateCheck } from "./live";
 import { Paper } from "./paper";
 import { rows } from "./private";
 import { explanations } from "./public";
 
 function Owner() {
+  const [imported, load] = useState<Guidance>();
   const [live, setLive] = useState(false);
   const [step, go] = useState(0),
     [compare, view] = useState<boolean | null>(null),
@@ -34,6 +37,7 @@ function Owner() {
     }
   }
   function restart() {
+    load(undefined);
     next(0);
     change("invoice_counts");
     point(false);
@@ -48,6 +52,15 @@ function Owner() {
     check(true);
     go(result === "pass" ? 5 : 4);
   }
+  if (imported)
+    return (
+      <Frame restart={restart} question={q}>
+        <section className="copy live">
+          <PrivateCheck rule={imported} item={item} update={setItem} />
+        </section>
+        <Paper values={rows(item)} question={q} />
+      </Frame>
+    );
   if (live)
     return (
       <Live
@@ -176,7 +189,20 @@ function Owner() {
     </>
   );
   return (
-    <Frame start={() => setLive(true)} step={step} restart={restart} question={q}>
+    <Frame
+      utility={
+        <ImportRule
+          load={(rule) => {
+            setItem("unpaid");
+            load(rule);
+          }}
+        />
+      }
+      start={() => setLive(true)}
+      step={step}
+      restart={restart}
+      question={q}
+    >
       <section className="copy">
         <div className="eyebrow">
           {step < 2

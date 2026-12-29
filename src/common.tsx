@@ -209,6 +209,7 @@ function Ledger() {
 export function Frame({
   children,
   step,
+  utility,
   live,
   start,
   restart,
@@ -216,6 +217,7 @@ export function Frame({
 }: {
   children: ReactNode;
   step?: number;
+  utility?: ReactNode;
   live?: boolean;
   start?: () => void;
   restart?: () => void;
@@ -268,6 +270,7 @@ export function Frame({
           <Ledger />
         </Modal>
         {SITE !== "helper" && <Agent initial={question ? questions[question] : ""} />}
+        {utility}
         {restart && (
           <button onClick={restart}>
             <RotateCcw size={16} />

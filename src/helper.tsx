@@ -2,6 +2,7 @@ import { useState } from "react";
 import { createRoot } from "react-dom/client";
 import { Action, Frame, QuestionPicker, Review, Source } from "./common";
 import { type Explanation, type Question, suggest } from "./domain";
+import { ExportRule } from "./export";
 import { Paper, Stage } from "./paper";
 import { explanations, questions } from "./public";
 import { endedMessage, useSession } from "./session";
@@ -37,6 +38,7 @@ function Workspace({
             }}
           />
         )}
+        <ExportRule initial={explanation} />
         {sent ? (
           <p>You shared a rule. Only the applicant can check their document or see the result.</p>
         ) : (

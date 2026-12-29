@@ -78,7 +78,9 @@ export function useSession() {
         throw Error();
       if (
         (SITE === "helper" && result.approved && !validQuestion(result.question)) ||
-        (SITE === "owner" && result.sent && !verified(result.guidance))
+        (SITE === "owner" &&
+          (result.sent || result.guidance !== undefined) &&
+          (!result.approved || !result.sent || !verified(result.guidance)))
       ) {
         report(`${conflict} The field, publisher or version differs from the pinned rule.`);
         log(relay, action, fields, "Rejected");

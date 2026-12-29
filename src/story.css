@@ -257,7 +257,7 @@ footer {
   color: var(--muted);
   gap: 28px;
 }
-footer > button,
+.frame footer > button,
 footer .quiet {
   font-size: 14px;
   font-weight: 550;
@@ -568,10 +568,22 @@ td {
     font-size: 13px;
   }
 }
+.agree {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.agree input {
+  width: 22px;
+  flex: none;
+}
+.live button.link + button.link {
+  margin-left: 18px;
+}
 .live h1 {
   font-size: clamp(38px, 4.1vw, 62px);
 }
-.live p:not(.small) {
+.copy.live p:not(.small) {
   font-size: 18px;
 }
 .live {

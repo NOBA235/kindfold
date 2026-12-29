@@ -226,6 +226,7 @@ export function Frame({
       <header>
         <Mark />
         <nav>
+          {SITE === "helper" && <Agent initial={question ? questions[question] : ""} />}
           <Modal label="How it works" title="Share the question. Keep the rest private.">
             <p>
               Choose a question and preview its public fields. A helper can point you to a rule.
@@ -266,7 +267,7 @@ export function Frame({
         >
           <Ledger />
         </Modal>
-        <Agent initial={question ? questions[question] : ""} />
+        {SITE !== "helper" && <Agent initial={question ? questions[question] : ""} />}
         {restart && (
           <button onClick={restart}>
             <RotateCcw size={16} />

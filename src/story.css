@@ -257,7 +257,7 @@ footer {
   color: var(--muted);
   gap: 28px;
 }
-footer button,
+footer > button,
 footer .quiet {
   font-size: 14px;
   font-weight: 550;
@@ -277,17 +277,17 @@ footer .quiet {
   margin-left: auto;
   gap: 6px;
 }
-.progress span {
+.progress > span:not(.sr) {
   width: 18px;
   height: 4px;
   border-radius: 2px;
   background: var(--line);
 }
-.progress .current {
+.progress > span.current:not(.sr) {
   background: var(--ink);
   width: 32px;
 }
-.progress .done {
+.progress > span.done:not(.sr) {
   background: #64917c;
 }
 pre,
@@ -537,7 +537,7 @@ td {
   .brand svg {
     width: 29px;
   }
-  .outline {
+  header .outline {
     padding: 4px 7px;
     font-size: 12px;
   }
@@ -566,6 +566,31 @@ td {
   }
   dl div {
     font-size: 13px;
+  }
+}
+.live h1 {
+  font-size: clamp(38px, 4.1vw, 62px);
+}
+.live p:not(.small) {
+  font-size: 18px;
+}
+.live {
+  max-width: 490px;
+}
+.invitation input {
+  margin: 24px 0;
+}
+@media (max-width: 410px) {
+  header nav > button:first-child {
+    width: auto;
+  }
+  header:has(.outline) {
+    gap: 6px;
+  }
+}
+@media (max-width: 365px) {
+  header:has(.outline) nav > button:first-child {
+    width: 100%;
   }
 }
 @media (prefers-reduced-motion: reduce) {

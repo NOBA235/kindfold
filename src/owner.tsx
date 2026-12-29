@@ -3,11 +3,13 @@ import { createRoot } from "react-dom/client";
 import { Action, Disclosure, Frame, Modal, QuestionPicker, Review, Source } from "./common";
 import { type Evidence, type Explanation, evaluate, type Question, suggest } from "./domain";
 import { log } from "./ledger";
+import { Live } from "./live";
 import { Paper } from "./paper";
 import { rows } from "./private";
 import { explanations } from "./public";
 
 function Owner() {
+  const [live, setLive] = useState(false);
   const [step, go] = useState(0),
     [compare, view] = useState<boolean | null>(null),
     [q, select] = useState<Question>("invoice_counts");
@@ -46,6 +48,16 @@ function Owner() {
     check(true);
     go(result === "pass" ? 5 : 4);
   }
+  if (live)
+    return (
+      <Live
+        initial={q}
+        close={() => {
+          setLive(false);
+          restart();
+        }}
+      />
+    );
   const body = ended ? (
     <>
       <h1>
@@ -164,7 +176,7 @@ function Owner() {
     </>
   );
   return (
-    <Frame step={step} restart={restart} question={q}>
+    <Frame start={() => setLive(true)} step={step} restart={restart} question={q}>
       <section className="copy">
         <div className="eyebrow">
           {step < 2

@@ -1,5 +1,6 @@
 import { ArrowRight, BookOpen, RotateCcw, ScanEye, X } from "lucide-react";
 import { type ReactNode, useRef, useState } from "react";
+import { Admissions } from "./admissions-demo";
 import { Agent } from "./agent";
 import { type Explanation, project, type Question, suggest } from "./domain";
 import { events, log } from "./ledger";
@@ -240,6 +241,7 @@ export function Frame({
               earlier copies.
             </p>
             <p>Fictional example only. No real records, uploads or submissions.</p>
+            <Admissions />
           </Modal>
           {start && (
             <button className="outline" onClick={start}>

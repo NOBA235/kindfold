@@ -1,45 +1,37 @@
+import { evaluateLocal, exact, projectQuestion, type Rule, validRule } from "../sdk/core.ts";
 import { explanations, field, policy, questions } from "./public.ts";
 export type Question = keyof typeof questions;
 export type Explanation = keyof typeof explanations;
+export const template = {
+  ...field,
+  title: "Reimbursement claim",
+  label: "Proof of payment",
+  rows: ["Member name", "Member ID", "Claim amount", "Document"],
+  questions,
+};
 export function project(questionId: Question) {
-  if (!Object.hasOwn(questions, questionId) || typeof questionId !== "string")
-    throw Error("Unsupported topic");
-  return { schema: "kindfold.question.v1", ...field, questionId } as const;
+  return projectQuestion(template, field.templateId, field.fieldId, questionId);
 }
 export function suggest(explanationId: Explanation) {
-  if (!Object.hasOwn(explanations, explanationId) || typeof explanationId !== "string")
+  if (typeof explanationId !== "string" || !Object.hasOwn(explanations, explanationId))
     throw Error("Unsupported explanation");
   return { schema: "kindfold.guidance.v1", ...policy, explanationId } as const;
 }
 export type Guidance = ReturnType<typeof suggest>;
 export type Projection = ReturnType<typeof project>;
-function exact(input: unknown, expected: Record<string, string>) {
-  if (!input || typeof input !== "object" || Array.isArray(input)) return false;
-  return (
-    Object.keys(input).length === Object.keys(expected).length &&
-    Object.entries(expected).every(
-      ([k, v]) => Object.hasOwn(input, k) && Reflect.get(input, k) === v,
-    )
-  );
-}
+const rules: Rule[] = (Object.keys(explanations) as Explanation[]).map((explanationId) => ({
+  reference: { ...policy, explanationId },
+  outcomes: { receipt: "pass", paid: "pass", unpaid: "missing", estimate: "missing" },
+}));
 export function validQuestion(input: unknown): input is Projection {
   return (Object.keys(questions) as Question[]).some((q) => exact(input, project(q)));
 }
 export function verified(input: unknown): input is Guidance {
-  return (Object.keys(explanations) as Explanation[]).some((e) => exact(input, suggest(e)));
+  return rules.some((rule) => validRule(rule, input));
 }
 export type Evidence = "receipt" | "paid" | "unpaid" | "estimate" | "unknown";
-export function evaluate(rule: unknown, item: Evidence) {
-  if (!verified(rule)) return "conflict";
-  switch (item) {
-    case "receipt":
-    case "paid":
-      return "pass";
-    case "estimate":
-    case "unpaid":
-      return "missing";
-    default:
-      return "unknown";
-  }
+export function evaluate(input: unknown, item: Evidence) {
+  const rule = rules.find((r) => validRule(r, input));
+  return rule ? evaluateLocal(rule, input, item) : "conflict";
 }
 export const conflict = "We couldn't verify this answer.";

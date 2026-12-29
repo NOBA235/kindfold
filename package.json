@@ -25,11 +25,12 @@
   },
   "scripts": {
     "setup": "node scripts/setup.mjs",
-    "build": "node scripts/build.ts",
+    "build:sdk":"tsc -p sdk/tsconfig.json",
+    "build": "npm run build:sdk && node scripts/build.ts",
     "start": "node scripts/serve.ts",
     "dev": "npm run build && npm start",
     "typecheck": "tsc",
-    "lint": "biome lint src scripts",
+    "lint": "biome lint src scripts sdk tests",
     "test": "node --test tests/*.test.ts",
     "check:networks": "node scripts/build.ts --check",
     "e2e": "playwright test"

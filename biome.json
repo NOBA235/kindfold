@@ -1,1 +1,1 @@
-{"files":{"includes":["src/**","sdk/**","scripts/**","tests/**"]},"formatter":{"indentStyle":"space","lineWidth":100},"linter":{"enabled":true,"rules":{"preset":"recommended","a11y":{"useButtonType":"off"},"correctness":{"useExhaustiveDependencies":"off"}}}}
+{"files":{"includes":["src/**","sdk/**","scripts/**","tests/**","!!sdk/dist/**"]},"formatter":{"indentStyle":"space","lineWidth":100},"linter":{"enabled":true,"rules":{"preset":"recommended","a11y":{"useButtonType":"off"},"correctness":{"useExhaustiveDependencies":"off"}}}}

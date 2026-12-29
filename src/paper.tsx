@@ -1,6 +1,6 @@
 import { Check, Eye, FileText, LockKeyhole, UserRound, UsersRound } from "lucide-react";
 import type { ReactNode } from "react";
-import type { Question } from "./domain";
+import { type Question, template } from "./domain";
 import { questions } from "./public";
 export function Mark() {
   return (
@@ -78,7 +78,7 @@ export function Paper({
           </div>
           <h2>Reimbursement claim</h2>
           <dl>
-            {["Member name", "Member ID", "Claim amount", "Document"].map((name, i) => (
+            {template.rows.map((name, i) => (
               <div key={name}>
                 <dt>{name}</dt>
                 <dd>

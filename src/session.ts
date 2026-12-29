@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { conflict, type Guidance, type Projection, validQuestion, verified } from "./domain";
 import { log } from "./ledger";
+import { sendToRelay } from "./transport";
 
 type Session = {
   token?: string;
@@ -14,6 +15,7 @@ type Session = {
   ended?: boolean;
 };
 type Operation = "create" | "redeem" | "status" | "approve" | "send" | "end";
+
 const relay = `${ORIGINS.owner}/session`;
 export const endedMessage = "This help session has ended.";
 export function useSession() {
@@ -38,7 +40,7 @@ export function useSession() {
           ? "Guidance IDs only"
           : "Session credential only";
     try {
-      const response = await fetch(relay, {
+      const response = await sendToRelay({
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action, ...(state.token ? { token: state.token } : {}), ...data }),
@@ -71,6 +73,17 @@ export function useSession() {
         !Number.isSafeInteger(result.expires) ||
         result.expires === undefined ||
         result.expires <= Date.now()
+      )
+        throw Error();
+      const allowed =
+        action === "create"
+          ? ["token", "invite", "expires"]
+          : action === "redeem"
+            ? ["token", "expires"]
+            : ["expires", "joined", "approved", "sent", SITE === "owner" ? "guidance" : "question"];
+      if (
+        Object.keys(result).some((k) => !allowed.includes(k)) ||
+        (read && [result.joined, result.approved, result.sent].some((v) => typeof v !== "boolean"))
       )
         throw Error();
       if (!state.token && (!result.token || !/^[-\w]{43}$/.test(result.token))) throw Error();

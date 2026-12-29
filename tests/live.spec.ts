@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
+import { readFile } from "node:fs/promises";
 import { expect, type Page, test } from "@playwright/test";
 import { project, suggest } from "../src/domain";
 import { field, passage, questions } from "../src/public";
@@ -23,6 +24,7 @@ test("two private fixtures give the relay the same public projection", async ({ 
         if (req.method() === "POST") {
           const data = req.postDataJSON();
           captured.push(JSON.stringify(data));
+          if (req.url().startsWith("https://api.otari.ai/")) return;
           if (data.action === "create") {
             expect(data).toEqual({ action: "create", question: project("invoice_counts") });
             projections.push(data.question);
@@ -50,6 +52,18 @@ test("two private fixtures give the relay the same public projection", async ({ 
     });
     await a.goto("/");
     for (const s of markers) await expect(a.locator("article")).toContainText(s);
+    await a.setViewportSize({ width: 320, height: 667 });
+    expect(await a.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+    await a.setViewportSize({ width: 1366, height: 768 });
+    await a.route("https://api.otari.ai/**", (r) =>
+      r.fulfill({ status: 401, json: { error: { message: "Test router unavailable" } } }),
+    );
+    await click(a, "Ask the guide");
+    await a.locator("[data-agent-check=key]").fill("otk_dummylocal");
+    await a.locator("[data-agent-check=input]").fill(`Invoice ${markers[0]}`);
+    await a.locator("[data-agent-check=send]").click();
+    await expect(a.locator("dialog[open]")).toContainText("The guide didn't answer");
+    await a.keyboard.press("Escape");
     await click(a, "Start live session");
     await click(a, "Create private link");
     const link = await a.getByLabel("Private link").inputValue();
@@ -62,6 +76,15 @@ test("two private fixtures give the relay the same public projection", async ({ 
     await click(a, "Approve helper");
     await expect(b.locator(".blank")).toHaveCount(4);
     await expect(b.getByText("Dad’s form")).toHaveCount(0);
+    await click(b, "Export guidance");
+    await click(b, "Test sample cases");
+    await b.getByRole("checkbox").check();
+    const download = b.waitForEvent("download");
+    await click(b, "Download guidance");
+    const raw = await readFile(await (await download).path(), "utf8");
+    captured.push(raw);
+    expect(JSON.parse(raw)).toEqual(suggest("paid_invoice_or_receipt"));
+    await b.keyboard.press("Escape");
     await click(b, "Attach rule");
     await click(b, "Send guidance");
     await click(b, "Confirm and send");

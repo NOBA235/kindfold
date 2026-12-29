@@ -2,6 +2,7 @@ import { ArrowUpRight, X } from "lucide-react";
 import { useRef, useState } from "react";
 import { log } from "./ledger";
 import { resolveTopic, topics } from "./public";
+import { nativeFetch } from "./transport";
 
 const providers = {
   Otari: ["https://api.otari.ai/api/v1", "alibaba/qwen3.8-flash"],
@@ -19,12 +20,12 @@ type Runtime = {
   };
 };
 const unavailable = "The guide didn't answer. Your form is unchanged.";
-const nativeFetch = window.fetch.bind(window);
+
 let active: { router: string; peer: boolean; topic: string; signal: AbortSignal } | undefined;
 // Bound runtime requests without changing upstream files. Session traffic has its own transport.
 window.fetch = async (input, init) => {
   const url = new URL(input instanceof Request ? input.url : input.toString(), location.href);
-  if (url.pathname === "/session" && url.origin === ORIGINS.owner) return nativeFetch(input, init);
+  if (url.pathname === "/session") throw Error("No agent access to session operations");
   const run = active;
   const model = run && url.href.startsWith(`${run.router}/`);
   const peer = run?.peer && url.origin === ORIGINS.alder;
